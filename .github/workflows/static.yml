@@ -1,0 +1,277 @@
+<!DOCTYPE html><html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>❤️ Love Photo Album</title>
+  <style>
+    :root {
+      --bg1: #ff8fb1;
+      --bg2: #ffc6d9;
+      --accent: #ff2d55;
+      --text: #4a2b33;
+      --card: #fff5f8;
+      --shadow: 0 10px 25px rgba(255, 45, 85, 0.15);
+    }* { box-sizing: border-box; }
+html, body { height: 100%; }
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji";
+  color: var(--text);
+  background: radial-gradient(1200px 800px at 10% -10%, var(--bg1) 0%, transparent 60%),
+              radial-gradient(1200px 800px at 110% 10%, var(--bg2) 0%, transparent 60%),
+              linear-gradient(180deg, #ffe6ee 0%, #ffeef4 100%);
+  overflow-x: hidden;
+}
+
+/* Floating hearts background */
+.hearts {
+  position: fixed; inset: 0; overflow: hidden; pointer-events: none; z-index: 0;
+}
+.hearts span {
+  position: absolute; display: block; width: 16px; height: 16px;
+  background: var(--accent);
+  transform: rotate(45deg);
+  opacity: 0.15; filter: blur(0.2px);
+  animation: floatUp linear infinite;
+}
+.hearts span::before, .hearts span::after {
+  content: ""; position: absolute; width: 16px; height: 16px; background: var(--accent);
+  border-radius: 50%;
+}
+.hearts span::before { left: -8px; top: 0; }
+.hearts span::after  { top: -8px; left: 0; }
+@keyframes floatUp {
+  0%   { transform: translateY(0) rotate(45deg) scale(0.9); }
+  100% { transform: translateY(-120vh) rotate(45deg) scale(1.2); }
+}
+
+header {
+  position: sticky; top: 0; z-index: 5; backdrop-filter: blur(6px);
+  background: rgba(255, 245, 248, 0.6); border-bottom: 1px solid #ffd3e1;
+}
+.wrap { max-width: 1100px; margin: 0 auto; padding: 18px 16px; }
+h1 { margin: 0; font-size: clamp(22px, 3.2vw, 36px); letter-spacing: .5px; }
+.sub { margin-top: 6px; opacity: .8; font-size: 14px; }
+
+.toolbar {
+  display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-top: 12px;
+}
+.btn {
+  appearance: none; border: 0; border-radius: 16px; padding: 10px 14px; cursor: pointer;
+  background: #fff; box-shadow: var(--shadow); color: var(--accent); font-weight: 600;
+  transition: transform .06s ease, box-shadow .2s;
+}
+.btn:hover { transform: translateY(-1px); }
+.btn:active { transform: translateY(0); box-shadow: 0 8px 18px rgba(255,45,85,.10); }
+
+/* Masonry-like grid */
+.grid { position: relative; z-index: 1; }
+.gallery {
+  display: grid; gap: 14px; padding: 20px 16px 80px; max-width: 1100px; margin: 0 auto;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+}
+.card {
+  background: var(--card); border-radius: 18px; box-shadow: var(--shadow);
+  overflow: hidden; position: relative; aspect-ratio: 4/5; display: flex; align-items: center; justify-content: center;
+  transition: transform .25s ease, box-shadow .25s ease;
+}
+.card:hover { transform: translateY(-4px); box-shadow: 0 16px 40px rgba(255,45,85,.18); }
+.card img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+.heart-tag {
+  position: absolute; right: 10px; top: 10px; background: rgba(255,45,85,.9); color: #fff;
+  padding: 6px 10px; border-radius: 999px; font-size: 12px; display: inline-flex; align-items: center; gap: 6px;
+}
+
+/* Lightbox */
+.lightbox { position: fixed; inset: 0; background: rgba(20, 10, 14, 0.72); display: none; z-index: 10; }
+.lightbox.open { display: grid; place-items: center; }
+.viewer {
+  position: relative; width: min(92vw, 980px); height: min(82vh, 720px); background: #0f0b0d; border-radius: 20px;
+  box-shadow: 0 40px 120px rgba(0,0,0,.5);
+}
+.viewer img { width: 100%; height: 100%; object-fit: contain; background: #000; border-radius: 20px; }
+
+.nav { position: absolute; inset: 0; display: flex; align-items: center; justify-content: space-between; }
+.arrow {
+  background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255,255,255,.15);
+  color: #fff; width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; cursor: pointer;
+  margin: 0 10px; backdrop-filter: blur(6px); user-select: none; font-size: 22px;
+}
+.closeBtn {
+  position: absolute; right: 12px; top: 12px; width: 40px; height: 40px; border-radius: 50%;
+  border: 1px solid rgba(255,255,255,.25); color: #fff; background: rgba(255,255,255,.08);
+  display: grid; place-items: center; cursor: pointer; font-size: 20px;
+}
+.caption { position: absolute; left: 16px; bottom: 12px; color: #fff; background: rgba(0,0,0,.35); padding: 8px 12px; border-radius: 12px; font-size: 14px; }
+
+footer { text-align: center; padding: 28px 12px 40px; opacity: .75; }
+
+/* Small helper for hidden input */
+input[type="file"] { display: none; }
+
+  </style>
+</head>
+<body>
+  <div class="hearts" aria-hidden="true"></div>  <header>
+    <div class="wrap">
+      <h1>❤️ Love Photo Album</h1>
+      <p class="sub">Tap a photo to view full-screen. Swipe left/right on mobile. Use ← → on keyboard.</p>
+      <div class="toolbar">
+        <label class="btn" for="uploader">➕ Add Your Photos</label>
+        <button class="btn" id="shuffle">🔀 Shuffle</button>
+        <button class="btn" id="clear">🗑️ Clear All</button>
+      </div>
+      <input id="uploader" type="file" accept="image/*" multiple />
+    </div>
+  </header>  <main class="grid">
+    <section class="gallery" id="gallery">
+      <!-- Replace, remove, or add <figure> blocks. You can also use the Add Your Photos button above. -->
+      <figure class="card"><img src="https://picsum.photos/seed/love1/800/1000" alt="Memory 1"><figcaption class="heart-tag">💘 Love</figcaption></figure>
+      <figure class="card"><img src="https://picsum.photos/seed/love2/800/1000" alt="Memory 2"><figcaption class="heart-tag">💞 Together</figcaption></figure>
+      <figure class="card"><img src="https://picsum.photos/seed/love3/800/1000" alt="Memory 3"><figcaption class="heart-tag">💖 Forever</figcaption></figure>
+      <figure class="card"><img src="https://picsum.photos/seed/love4/800/1000" alt="Memory 4"><figcaption class="heart-tag">💕 Sweet</figcaption></figure>
+      <figure class="card"><img src="https://picsum.photos/seed/love5/800/1000" alt="Memory 5"><figcaption class="heart-tag">💝 Moments</figcaption></figure>
+      <figure class="card"><img src="https://picsum.photos/seed/love6/800/1000" alt="Memory 6"><figcaption class="heart-tag">💓 Smile</figcaption></figure>
+      <figure class="card"><img src="https://picsum.photos/seed/love7/800/1000" alt="Memory 7"><figcaption class="heart-tag">💗 Shine</figcaption></figure>
+      <figure class="card"><img src="https://picsum.photos/seed/love8/800/1000" alt="Memory 8"><figcaption class="heart-tag">💞 Joy</figcaption></figure>
+      <figure class="card"><img src="https://picsum.photos/seed/love9/800/1000" alt="Memory 9"><figcaption class="heart-tag">💘 Heart</figcaption></figure>
+      <figure class="card"><img src="https://picsum.photos/seed/love10/800/1000" alt="Memory 10"><figcaption class="heart-tag">💟 Bliss</figcaption></figure>
+      <figure class="card"><img src="https://picsum.photos/seed/love11/800/1000" alt="Memory 11"><figcaption class="heart-tag">💞 Vibes</figcaption></figure>
+      <figure class="card"><img src="https://picsum.photos/seed/love12/800/1000" alt="Memory 12"><figcaption class="heart-tag">💖 Magic</figcaption></figure>
+    </section>
+  </main>  <!-- Lightbox viewer -->  <div class="lightbox" id="lightbox" aria-hidden="true" role="dialog" aria-label="Photo viewer">
+    <div class="viewer" id="viewer">
+      <img id="viewImg" alt="Selected photo" />
+      <div class="nav">
+        <button class="arrow" id="prev" aria-label="Previous">❮</button>
+        <button class="arrow" id="next" aria-label="Next">❯</button>
+      </div>
+      <div class="caption" id="caption">&nbsp;</div>
+      <button class="closeBtn" id="close" aria-label="Close">✕</button>
+    </div>
+  </div>  <footer>Made with 💗 — Customize texts, colors, and photos as you like.</footer>  <script>
+    // --- Floating background hearts ---
+    const hearts = document.querySelector('.hearts');
+    const HEART_COUNT = 24;
+    for (let i = 0; i < HEART_COUNT; i++) {
+      const s = document.createElement('span');
+      const size = 10 + Math.random() * 18; // 10-28px
+      const left = Math.random() * 100;     // vw
+      const delay = Math.random() * 12;     // seconds
+      const duration = 10 + Math.random() * 16; // seconds
+      s.style.width = s.style.height = size + 'px';
+      s.style.left = left + 'vw';
+      s.style.bottom = (-10 - Math.random() * 20) + 'vh';
+      s.style.animationDuration = duration + 's';
+      s.style.animationDelay = delay + 's';
+      hearts.appendChild(s);
+    }
+
+    // --- Gallery / Lightbox ---
+    const gallery = document.getElementById('gallery');
+    const lightbox = document.getElementById('lightbox');
+    const viewImg = document.getElementById('viewImg');
+    const caption = document.getElementById('caption');
+    const prevBtn = document.getElementById('prev');
+    const nextBtn = document.getElementById('next');
+    const closeBtn = document.getElementById('close');
+
+    let photos = [];
+    let index = 0;
+
+    function refreshPhotos() {
+      photos = Array.from(gallery.querySelectorAll('img')).map(img => ({
+        src: img.src,
+        alt: img.alt || 'Photo',
+      }));
+    }
+    refreshPhotos();
+
+    function openAt(i) {
+      index = (i + photos.length) % photos.length;
+      const p = photos[index];
+      viewImg.src = p.src;
+      viewImg.alt = p.alt;
+      caption.textContent = p.alt;
+      lightbox.classList.add('open');
+      lightbox.setAttribute('aria-hidden', 'false');
+    }
+
+    function close() {
+      lightbox.classList.remove('open');
+      lightbox.setAttribute('aria-hidden', 'true');
+      viewImg.src = '';
+    }
+
+    function next(n = 1) { openAt(index + n); }
+    function prev(n = 1) { openAt(index - n); }
+
+    gallery.addEventListener('click', (e) => {
+      const img = e.target.closest('img');
+      if (!img) return;
+      const i = Array.from(gallery.querySelectorAll('img')).indexOf(img);
+      openAt(i);
+    });
+
+    nextBtn.addEventListener('click', () => next());
+    prevBtn.addEventListener('click', () => prev());
+    closeBtn.addEventListener('click', close);
+    lightbox.addEventListener('click', (e) => { if (e.target === lightbox) close(); });
+
+    // Keyboard navigation
+    document.addEventListener('keydown', (e) => {
+      if (!lightbox.classList.contains('open')) return;
+      if (e.key === 'ArrowRight') next();
+      else if (e.key === 'ArrowLeft') prev();
+      else if (e.key === 'Escape') close();
+    });
+
+    // Touch swipe inside viewer
+    let touchStartX = 0;
+    viewImg.addEventListener('touchstart', (e) => {
+      touchStartX = e.changedTouches[0].clientX;
+    }, { passive: true });
+    viewImg.addEventListener('touchend', (e) => {
+      const dx = e.changedTouches[0].clientX - touchStartX;
+      if (Math.abs(dx) > 40) dx < 0 ? next() : prev();
+    }, { passive: true });
+
+    // --- Add/Shuffle/Clear ---
+    const uploader = document.getElementById('uploader');
+    uploader.addEventListener('change', (e) => {
+      const files = Array.from(e.target.files || []);
+      files.forEach(file => {
+        if (!file.type.startsWith('image/')) return;
+        const url = URL.createObjectURL(file);
+        const fig = document.createElement('figure');
+        fig.className = 'card';
+        fig.innerHTML = `<img src="${url}" alt="My Photo"><figcaption class="heart-tag">💘 Love</figcaption>`;
+        gallery.prepend(fig);
+      });
+      refreshPhotos();
+      uploader.value = '';
+    });
+
+    document.getElementById('shuffle').addEventListener('click', () => {
+      const cards = Array.from(gallery.children);
+      for (let i = cards.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        gallery.appendChild(cards[j]);
+        cards.splice(j, 1);
+      }
+      refreshPhotos();
+    });
+
+    document.getElementById('clear').addEventListener('click', () => {
+      if (!confirm('Remove all photos added this session?')) return;
+      // Keep the initial demo pics by only removing blob/object URLs
+      Array.from(gallery.querySelectorAll('img')).forEach(img => {
+        if (img.src.startsWith('blob:')) {
+          img.closest('figure')?.remove();
+        }
+      });
+      refreshPhotos();
+    });
+  </script></body>
+</html>g
